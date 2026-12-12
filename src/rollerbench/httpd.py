@@ -9,7 +9,8 @@ from .journal.contracts import Conflict, Missing, Rejected, dump, load
 from .workbench import OPERATIONS, dispatch
 
 MAX_BODY = 16 * 1024 * 1024
-QUERY_NUMBERS = {'limit', 'position', 'count', 'cursor', 'width', 'first', 'last', 'minimum', 'maximum'}
+QUERY_NUMBERS = {'limit', 'position', 'count', 'cursor', 'width', 'first', 'last',
+                 'minimum', 'maximum', 'target'}
 _LENGTH = re.compile(r'[0-9]{1,10}\Z')
 
 

@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import sqlite3
 
-from .contracts import SCHEMA, SCHEMA_VERSION, Rejected
+from .contracts import HANDOVER_TABLE, SCHEMA, SCHEMA_VERSION, Rejected
 
 
 class Store:
@@ -30,6 +30,10 @@ class Store:
             if version == 0:
                 for statement in SCHEMA:
                     connection.execute(statement)
+                connection.execute(f'PRAGMA user_version = {SCHEMA_VERSION}')
+            elif version == 1:
+                # Old reports, witness revisions and card receipts stay untouched.
+                connection.execute(HANDOVER_TABLE)
                 connection.execute(f'PRAGMA user_version = {SCHEMA_VERSION}')
             elif version != SCHEMA_VERSION:
                 raise Rejected(f'unsupported store version: {version}')

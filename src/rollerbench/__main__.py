@@ -6,7 +6,7 @@ import sys
 from .httpd import MAX_BODY, serve
 from .journal.contracts import Rejected, dump, load
 from .journal.service import Store
-from .scenarios import demo, fuzz, measure
+from .scenarios import demo, execute_twice, fuzz, handover, measure, prepare_only
 from .workbench import OPERATIONS, dispatch
 
 
@@ -31,6 +31,11 @@ def arguments(argv):
     random = sub.add_parser('fuzz')
     random.add_argument('--rounds', type=int, default=12)
     random.add_argument('--seed', type=int, default=1764)
+    sub.add_parser('handover')
+    prepare = sub.add_parser('prepare-only', help='first process of a two-process handover')
+    prepare.add_argument('--db', default='handover.sqlite')
+    apply = sub.add_parser('execute-twice', help='second process: apply then retry the same card')
+    apply.add_argument('--db', default='handover.sqlite')
     return parser.parse_args(argv)
 
 
@@ -53,6 +58,12 @@ def main(argv=None):
             result = measure(args.pairs, args.repeats, args.width, args.seed)
         elif args.command == 'fuzz':
             result = fuzz(args.rounds, args.seed)
+        elif args.command == 'handover':
+            result = handover()
+        elif args.command == 'prepare-only':
+            result = prepare_only(args.db)
+        elif args.command == 'execute-twice':
+            result = execute_twice(args.db)
         else:
             store = Store(args.db)
             store.initialize()

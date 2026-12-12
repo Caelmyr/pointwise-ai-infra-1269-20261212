@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from rollerbench.journal.contracts import Conflict
 
-from support import BAY, Fixture, WINDOW, reading
+from support import BAY, Fixture, WINDOW
 
 
 class TestTicket(Fixture):
@@ -39,7 +39,7 @@ class TestTicket(Fixture):
         self.assertEqual(result['position']['version'], 1)
 
     def test_report_requires_the_mounted_serial(self):
-        self.capture(reading(value=2))
+        self.pair('J1', 2, 2)
         report = self.call('summarize', **WINDOW)
         other = {'station': 'S', 'bay': 'north'}
         self.call('mount', **other, serial='R18')
@@ -47,7 +47,7 @@ class TestTicket(Fixture):
             self.call('report-card', **other, card='job', report=report['report'])
 
     def test_origin_report_card_and_manual_card_share_execution_shape(self):
-        self.capture(reading(value=2))
+        self.pair('J1', 4, 0)
         report = self.call('summarize', **WINDOW)
         self.call('report-card', **BAY, card='job', report=report['report'])
         result = self.apply('job')

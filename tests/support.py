@@ -41,6 +41,16 @@ class Fixture(TestCase):
     def witness(self, *rows):
         return self.call('witness', **WINDOW, raw=list(rows))
 
+    def pair(self, name, mark, back, revision=1, decision='verified', head='h1'):
+        self.capture(reading(name, 'mark', mark, head), reading(name, 'back', back, head))
+        return self.witness(slip(name, 'mark', revision, decision),
+                            slip(name, 'back', revision, decision))
+
+    def ratified(self):
+        """One clean, centred pair so a summary can always be issued."""
+        self.pair('J1', 0, 0)
+        return self.call('summarize', **WINDOW)
+
     def mount(self):
         return self.call('mount', **BAY, serial=WINDOW['window'])
 

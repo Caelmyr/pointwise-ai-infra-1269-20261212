@@ -1,12 +1,11 @@
-"""Current bench reduction and exact raw-signal diagnostics."""
+"""Exact raw-signal diagnostics shared by every issued summary."""
 from collections import defaultdict
 from fractions import Fraction
 
-from rollerbench.journal.contracts import Rejected, digest, rational
+from rollerbench.journal.contracts import Rejected, rational
 from rollerbench.station.contracts import FACES
-from rollerbench.station.service import closest_detent
 
-from .contracts import METHOD, Moments, signed_integer
+from .contracts import Moments
 
 
 def moments(values):
@@ -41,15 +40,6 @@ def raw_tail(rows, count):
     ranked = sorted(rows, key=lambda row: (-abs(row.reading - midpoint), row.key))
     return [dict(row.document(), distance=rational(abs(Fraction(row.reading) - midpoint)))
             for row in ranked[:count]]
-
-
-def build(station, window, rows):
-    ordered = sorted(rows, key=lambda row: row.key)
-    pooled = moments(row.reading for row in ordered)
-    return {'method': METHOD, 'station': station.name, 'window': window,
-            'capture_digest': digest([row.document() for row in ordered]),
-            'demand': closest_detent(station, signed_integer(pooled.mean)),
-            'reading': pooled.document(), 'diagnostics': raw_diagnostics(ordered)}
 
 
 def sample_chart(rows, width):

@@ -5,7 +5,6 @@ import re
 
 from rollerbench.journal.contracts import Rejected, rational
 
-METHOD = 'bench-mean-v1'
 _DIGEST = re.compile(r'[0-9a-f]{64}\Z')
 
 
@@ -35,9 +34,3 @@ def report_id(value):
         raise Rejected('report must be a lower-case SHA-256 identifier')
     return value
 
-
-def signed_integer(exact):
-    value = abs(exact)
-    whole, remainder = divmod(value.numerator, value.denominator)
-    rounded = whole + (2 * remainder >= value.denominator)
-    return rounded if exact >= 0 else -rounded

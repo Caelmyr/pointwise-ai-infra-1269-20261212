@@ -18,7 +18,11 @@ class Conflict(Rejected):
 
 
 _KEY = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\Z')
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+HANDOVER_TABLE = '''CREATE TABLE handover (station TEXT, card TEXT,
+    kind TEXT NOT NULL, target TEXT NOT NULL, evidence TEXT NOT NULL,
+    approval TEXT, policy TEXT NOT NULL, tolerance INTEGER NOT NULL,
+    PRIMARY KEY (station, card)) WITHOUT ROWID'''
 SCHEMA = (
     '''CREATE TABLE station (station TEXT PRIMARY KEY, spec TEXT NOT NULL)''',
     '''CREATE TABLE scan (station TEXT, window TEXT, pair TEXT, face TEXT,
@@ -39,6 +43,7 @@ SCHEMA = (
     '''CREATE TABLE journal (seq INTEGER PRIMARY KEY, station TEXT NOT NULL,
         kind TEXT NOT NULL, subject TEXT NOT NULL, details TEXT NOT NULL)''',
     '''CREATE INDEX journal_station ON journal(station, seq)''',
+    HANDOVER_TABLE,
 )
 
 

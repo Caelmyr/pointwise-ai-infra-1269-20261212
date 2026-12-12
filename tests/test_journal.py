@@ -47,7 +47,7 @@ class TestJournal(Fixture):
         with ThreadPoolExecutor(max_workers=2) as workers:
             list(workers.map(lambda _: Store(second).initialize(), range(2)))
         with Store(second).transaction() as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 1)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 2)
 
     def test_future_schema_is_reported(self):
         another = Path(self.path).with_name('future.sqlite')

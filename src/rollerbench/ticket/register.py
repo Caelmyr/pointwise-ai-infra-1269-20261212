@@ -56,8 +56,16 @@ def verify_motion(db, station, entry, receipt):
     if receipt['sequence'] <= 0:
         return False
     motion = load(row['details'])
-    comparable = {key: receipt[key] for key in ('card', 'movement', 'position')}
-    return comparable == motion and receipt_matches_request(entry, receipt)
+    if receipt.get('kind', 'relative') == 'relative':
+        comparable = {key: receipt[key] for key in ('card', 'movement', 'position')}
+        return comparable == motion and receipt_matches_request(entry, receipt)
+    return (motion.get('card') == entry.card
+            and motion.get('movement') == receipt['movement']
+            and motion.get('position') == receipt['position']
+            and receipt['movement']['before'] + receipt['movement']['delta']
+            == receipt['movement']['after'] == receipt['position']['installed']
+            and receipt['position']['version'] == entry.version + 1
+            and receipt['position']['serial'] == entry.serial)
 
 
 

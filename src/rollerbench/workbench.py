@@ -24,8 +24,8 @@ class Operation:
             return self.handler(db, **payload)
 
 
-def _write(handler, *required):
-    return Operation(handler, required, write=True)
+def _write(handler, *required, optional=()):
+    return Operation(handler, required, optional, write=True)
 
 
 def _read(handler, *required, optional=()):
@@ -47,6 +47,7 @@ OPERATIONS = {
     'coverage': _read(witness.status, 'station', 'window'),
     'timeline': _read(witness.timeline, 'station', 'window', 'pair'),
     'summarize': _write(summary.issue, 'station', 'window'),
+    'coverage-summary': _read(summary.coverage, 'station', 'window'),
     'report': _read(summary.get_report, 'key'),
     'reports': _read(summary.catalog, 'station', 'window'),
     'outliers': _read(summary.outliers, 'station', 'window', 'count'),
@@ -55,7 +56,10 @@ OPERATIONS = {
     'locate': _read(rack.locate, 'station', 'serial'),
     'rack': _read(rack.inventory, 'station'),
     'manual-card': _write(ticket.prepare, 'station', 'bay', 'card', 'delta'),
-    'report-card': _write(ticket.from_summary, 'station', 'bay', 'card', 'report'),
+    'report-card': _write(ticket.report_card, 'station', 'bay', 'card', 'report',
+                          optional=('policy',)),
+    'approved-card': _write(ticket.approved_card, 'station', 'bay', 'card', 'target',
+                            'approval', optional=('policy',)),
     'execute': _write(ticket.execute, 'station', 'card'),
     'card': _read(ticket.status, 'station', 'card'),
     'cards': _read(ticket.cards, 'station', 'bay'),

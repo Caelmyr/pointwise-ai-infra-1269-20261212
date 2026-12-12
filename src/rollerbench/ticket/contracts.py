@@ -37,4 +37,4 @@ def card_key(station, card):
 def validate_request(bay, delta, source):
     identifier(bay, 'bay')
     integer(delta, 'delta', -2 * MAX_POSITION, 2 * MAX_POSITION)
-    choice(source, 'source', ('manual', 'summary'))
+    choice(source, 'source', ('manual', 'summary', 'approved'))
